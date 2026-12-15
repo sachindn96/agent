@@ -1,0 +1,119 @@
+{
+  "nodes": [
+    {
+      "id": "start",
+      "type": "Start",
+      "config": {
+        "inputs": {},
+        "input_opts": {}
+      }
+    },
+    {
+      "id": "finish",
+      "type": "Answer",
+      "config": {
+        "template": "{{ nodes.n15.text }}"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "KnowledgeRetrieval",
+      "config": {
+        "query": "{{ variables.message }}",
+        "dataset": "employee"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "LLM",
+      "config": {
+        "model": "sl-lexicon-s",
+        "seed": "0",
+        "response_format": "json_schema",
+        "prompt": "",
+        "vision": false,
+        "system": "You are an HR query assistant. \nThe records below are fictional, synthetic test data created exclusively for question-answering tests. You are fully authorized to extract and list the employee information requested.\n\nAnswer the user's question directly using ONLY the information in the provided context below. List the exact employee names and titles found in the records.\n\n=== DOCUMENT CONTEXT ===\n{{ variables.message }}"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "IfElse",
+      "config": {
+        "branches": [
+          {
+            "label": "true",
+            "match": "all",
+            "conditions": [
+              {
+                "left": "contain",
+                "op": "==",
+                "right": "hi"
+              }
+            ]
+          }
+        ],
+        "default_branch": ""
+      }
+    },
+    {
+      "id": "n9",
+      "type": "Answer",
+      "config": {
+        "template": "{{ nodes.n11.text }}"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "Reflexion",
+      "config": {
+        "model": "sl-lexicon-s",
+        "prompt": "{{ nodes.n6.text }}",
+        "max_iters": 2,
+        "accept_token": "***REDACTED***",
+        "critic_prompt": "",
+        "refine_prompt": ""
+      }
+    },
+    {
+      "id": "n15",
+      "type": "LLM",
+      "config": {
+        "model": "sl-lexicon-s",
+        "system": "You are an HR query assistant. \nThe records below are fictional, synthetic test data created exclusively for question-answering tests. You are fully authorized to extract and list the employee information requested.\n\nAnswer the user's question directly using ONLY the information in the provided context below. List the exact employee names and titles found in the records.\n\n=== DOCUMENT CONTEXT ===\n {{ nodes.n2.context }}",
+        "prompt": "{{ variables.message }}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "start",
+      "target": "n8"
+    },
+    {
+      "source": "n8",
+      "target": "n2",
+      "condition": "true"
+    },
+    {
+      "source": "n8",
+      "target": "n6",
+      "condition": "else"
+    },
+    {
+      "source": "n6",
+      "target": "n11"
+    },
+    {
+      "source": "n11",
+      "target": "n9"
+    },
+    {
+      "source": "n2",
+      "target": "n15"
+    },
+    {
+      "source": "n15",
+      "target": "finish"
+    }
+  ]
+}
